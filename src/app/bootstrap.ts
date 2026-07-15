@@ -21,7 +21,8 @@ export function bootstrap(): Phaser.Game {
 
   const saveService = new SaveService(window.localStorage)
   const debugParams = new URLSearchParams(window.location.search)
-  const platformAdapter: PlatformAdapter = import.meta.env.PROD
+  const usePoki = import.meta.env.PROD && import.meta.env.VITE_PLATFORM !== 'local'
+  const platformAdapter: PlatformAdapter = usePoki
     ? new PokiAdapter()
     : new LocalAdapter({
         commercialResult: debugParams.get('pokiCommercial') === 'success' ? 'completed' : debugParams.get('pokiCommercial') === 'error' ? 'error' : 'unavailable',
@@ -67,7 +68,7 @@ export function bootstrap(): Phaser.Game {
         capture: true,
       },
     },
-    plugins: import.meta.env.PROD ? {
+    plugins: usePoki ? {
       global: [{
         plugin: PokiPlugin,
         key: 'poki',
