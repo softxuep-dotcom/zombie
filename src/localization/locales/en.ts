@@ -16,6 +16,7 @@ const ui: MessageCatalog = {
   'menu.settings': 'Settings',
   'menu.scrap': 'Scrap',
   'menu.workshop': 'Open workshop',
+  'menu.languageSwitch': 'Switch language',
   'hud.label': 'Combat heads-up display',
   'hud.fortressLabel': 'Purifier integrity',
   'hud.fortress': 'Purifier',

@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+import * as Phaser from 'phaser'
 import { SKILL_DEFINITIONS, SYNERGY_DEFINITIONS } from '../game/data/skills/skillDefinitions'
 import type { LayoutSnapshot } from '../game/layout/LayoutService'
 import type { CombatPhase, CombatSnapshot } from '../game/simulation/CombatTypes'
@@ -73,9 +73,12 @@ export class GameShell {
   private readonly storyProgress: HTMLParagraphElement
   private readonly storyNext: HTMLButtonElement
   private readonly tutorialPanel: HTMLElement
+  private readonly pauseButton: HTMLButtonElement
   private readonly pausePanel: HTMLElement
   private readonly settingsPanel: HTMLElement
   private readonly localeSelect: HTMLSelectElement
+  private readonly quickLocaleButton: HTMLButtonElement
+  private readonly quickLocaleLabel: HTMLSpanElement
   private readonly battleLine: HTMLDivElement
   private readonly tutorialToast: HTMLDivElement
   private readonly debugPanel: HTMLDivElement
@@ -109,6 +112,7 @@ export class GameShell {
       <main id="game-shell" class="game-shell" data-ui-mode="boot" data-combat-phase="running">
         <div id="game-canvas" class="game-canvas" data-i18n-aria="app.canvasLabel"></div>
         <div class="dom-layer"><div id="safe-area-probe" class="safe-area-probe" aria-hidden="true"></div><div class="safe-area">
+          <button id="quick-locale-button" class="quick-locale-button" type="button" data-i18n-aria="menu.languageSwitch"><span class="quick-locale-icon" aria-hidden="true">文</span><span class="quick-locale-label">EN</span></button>
           <section class="loading-panel glass-panel" data-panel="loading" aria-live="polite">
             <img class="brand-mark" src="./assets/ui/logo-mark.svg" alt="" />
             <p class="eyebrow" data-i18n="loading.eyebrow"></p><h1 data-i18n="loading.title"></h1>
@@ -128,9 +132,9 @@ export class GameShell {
 
           <section class="play-hud" data-panel="play" data-i18n-aria="hud.label">
             <header class="hud-top">
-              <div class="fortress-chip" data-i18n-aria="hud.fortressLabel"><div class="fortress-heading"><span><span class="status-dot"></span><span data-i18n="hud.fortress"></span></span><output class="fortress-value">100 / 100</output></div><div class="fortress-track" aria-hidden="true"><div class="fortress-fill"></div></div></div>
-              <div class="combat-chip" data-i18n-aria="hud.statsLabel"><span><span data-i18n="hud.wave"></span> <output class="wave-value">1 / 12</output></span><span><span data-i18n="hud.energy"></span> <output class="experience-value">0</output></span><span><span data-i18n="hud.threats"></span> <output class="remaining-value">0</output></span></div>
-              <button id="pause-button" class="icon-button" type="button" data-i18n-aria="aria.pause">Ⅱ</button>
+              <div class="fortress-chip" data-i18n-aria="hud.fortressLabel"><span class="fortress-emblem" aria-hidden="true">⬢</span><div class="fortress-content"><div class="fortress-heading"><span><span class="status-dot"></span><span data-i18n="hud.fortress"></span></span><output class="fortress-value">100 / 100</output></div><div class="fortress-track" aria-hidden="true"><div class="fortress-fill"></div></div></div></div>
+              <div class="combat-chip" data-i18n-aria="hud.statsLabel"><span class="combat-stat combat-stat--wave"><small data-i18n="hud.wave"></small><output class="wave-value">1 / 12</output></span><span class="combat-stat combat-stat--energy"><small data-i18n="hud.energy"></small><output class="experience-value">0</output></span><span class="combat-stat combat-stat--threat"><small data-i18n="hud.threats"></small><output class="remaining-value">0</output></span></div>
+              <button id="pause-button" class="icon-button" type="button" data-i18n-aria="aria.pause"><span aria-hidden="true">Ⅱ</span></button>
             </header>
             <div class="aim-hint"><span class="aim-icon" aria-hidden="true"></span><span data-i18n="hud.aimHint"></span></div>
             <div class="skill-strip" data-i18n-aria="hud.routesLabel"></div>
@@ -190,9 +194,12 @@ export class GameShell {
     this.storyProgress = this.require(root, '.story-progress')
     this.storyNext = this.require(root, '#story-next')
     this.tutorialPanel = this.require(root, '.tutorial-panel')
+    this.pauseButton = this.require(root, '#pause-button')
     this.pausePanel = this.require(root, '.pause-panel')
     this.settingsPanel = this.require(root, '.settings-panel')
     this.localeSelect = this.require(root, '#locale-select')
+    this.quickLocaleButton = this.require(root, '#quick-locale-button')
+    this.quickLocaleLabel = this.require(root, '.quick-locale-label')
     this.battleLine = this.require(root, '.battle-line')
     this.tutorialToast = this.require(root, '.tutorial-toast')
     this.debugPanel = this.require(root, '.debug-panel')
@@ -201,7 +208,7 @@ export class GameShell {
     this.require<HTMLButtonElement>(root, '#story-next').addEventListener('click', () => this.advanceStory())
     this.require<HTMLButtonElement>(root, '#story-skip').addEventListener('click', () => this.finishStory())
     this.require<HTMLButtonElement>(root, '#tutorial-skip').addEventListener('click', () => this.finishTutorial())
-    this.require<HTMLButtonElement>(root, '#pause-button').addEventListener('click', () => this.openPause())
+    this.pauseButton.addEventListener('click', () => this.openPause())
     this.require<HTMLButtonElement>(root, '#resume-button').addEventListener('click', () => this.closePause())
     this.require<HTMLButtonElement>(root, '#pause-menu-button').addEventListener('click', () => { this.closePause(); this.game?.events.emit('action:back') })
     this.require<HTMLButtonElement>(root, '#menu-settings-button').addEventListener('click', () => this.openSettings())
@@ -217,6 +224,7 @@ export class GameShell {
     this.require<HTMLButtonElement>(root, '#workshop-close-icon').addEventListener('click', () => this.closeWorkshop())
     this.rerollButton.addEventListener('click', () => this.game?.events.emit('action:reroll-upgrade'))
     this.localeSelect.addEventListener('change', () => this.i18n.setLocale(this.localeSelect.value))
+    this.quickLocaleButton.addEventListener('click', () => this.i18n.setLocale(this.i18n.locale === 'zh-Hans' ? 'en' : 'zh-Hans'))
     this.setupCodex(root)
     this.upgradeCards.addEventListener('click', (event) => {
       const card = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-upgrade-index]')
@@ -270,6 +278,7 @@ export class GameShell {
     this.localeSelect.replaceChildren(...this.i18n.availableLocales.map((locale) => {
       const option = document.createElement('option'); option.value = locale.tag; option.textContent = locale.name; option.selected = locale.tag === this.i18n.locale; return option
     }))
+    this.quickLocaleLabel.textContent = this.i18n.locale === 'zh-Hans' ? 'EN' : '中文'
     document.title = this.i18n.t('app.title')
     if (this.lastLayout) this.setLayout(this.lastLayout)
     if (this.lastCombat) this.setCombat(this.lastCombat, false)
@@ -292,6 +301,7 @@ export class GameShell {
     }
     if (mode === 'play') {
       this.shell.dataset.combatPhase = 'running'
+      this.shell.dataset.onboarding = 'active'
       this.startTutorial()
     }
   }
@@ -311,6 +321,7 @@ export class GameShell {
   private setCombat(report: CombatReport, allowStory = true): void {
     this.lastCombat = report
     this.shell.dataset.combatPhase = report.phase
+    this.pauseButton.disabled = report.phase !== 'running'
     const health = Math.max(0, Math.round(report.health))
     this.fortressValue.value = `${this.i18n.number(health)} / ${this.i18n.number(Math.round(report.maxHealth))}`
     this.fortressFill.style.width = `${Math.max(0, Math.min(1, report.health / report.maxHealth)) * 100}%`
@@ -352,28 +363,43 @@ export class GameShell {
   private renderSkills(skills: SkillSystemSnapshot): void {
     const family = (id: SkillFamily | 'utility') => this.i18n.t(`family.${id}`)
     const route = (id: string) => this.i18n.t(`route.${id}`)
+    const glyphs: Record<SkillFamily | 'utility', string> = {
+      kinetic: '✦', cryo: '❄', arc: 'ϟ', thermal: '▲', engineering: '⬢', utility: '◆',
+    }
     const synergyLabels = Object.fromEntries(SYNERGY_DEFINITIONS.map((item) => [item.id, this.i18n.t(item.titleKey)])) as Record<string, string>
     this.skillStrip.replaceChildren()
     for (const progress of skills.families) {
       const chip = document.createElement('span')
       chip.className = `skill-chip skill-chip--${progress.family}`
-      chip.textContent = `${family(progress.family)} R${progress.rank}/7${progress.specialization ? ` · ${route(progress.specialization)}` : ''}`
+      chip.dataset.rank = `${progress.rank}`
+      chip.setAttribute('aria-label', `${family(progress.family)} ${progress.rank}/7`)
+      const glyph = document.createElement('span'); glyph.className = 'skill-chip__glyph'; glyph.textContent = glyphs[progress.family]
+      const name = document.createElement('span'); name.className = 'skill-chip__name'; name.textContent = family(progress.family)
+      const rank = document.createElement('span'); rank.className = 'skill-chip__rank'; rank.textContent = `${progress.rank}/7`
+      chip.append(glyph, name, rank)
+      if (progress.specialization) {
+        const specialization = document.createElement('span'); specialization.className = 'skill-chip__route'; specialization.textContent = route(progress.specialization); chip.append(specialization)
+      }
       this.skillStrip.append(chip)
     }
     for (const id of skills.activeSynergies) {
-      const chip = document.createElement('span'); chip.className = 'skill-chip skill-chip--synergy'; chip.textContent = synergyLabels[id] ?? this.i18n.t('ui.missing'); this.skillStrip.append(chip)
+      const chip = document.createElement('span'); chip.className = 'skill-chip skill-chip--synergy'
+      const glyph = document.createElement('span'); glyph.className = 'skill-chip__glyph'; glyph.textContent = '✹'
+      const text = document.createElement('span'); text.textContent = synergyLabels[id] ?? this.i18n.t('ui.missing')
+      chip.append(glyph, text); this.skillStrip.append(chip)
     }
 
     this.upgradeCards.replaceChildren()
     skills.draft?.forEach((card, index) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = `upgrade-card upgrade-card--${card.family}`; button.dataset.upgradeIndex = `${index}`
       const level = card.nextLevel > 1 ? ` ${roman(card.nextLevel)}` : ''
+      const icon = document.createElement('span'); icon.className = 'upgrade-card__icon'; icon.textContent = glyphs[card.family]
       const label = document.createElement('span'); label.className = 'upgrade-card__label'; label.textContent = card.stage === 'utility'
         ? this.i18n.t('upgrade.utilityLevel', { level: roman(card.nextLevel) })
         : this.i18n.t('upgrade.level', { family: family(card.family), stage: this.i18n.t(`stage.${card.stage as SkillStage}`), level })
       const title = document.createElement('strong'); title.textContent = this.i18n.t(card.titleKey)
       const description = document.createElement('span'); description.className = 'upgrade-card__description'; description.textContent = this.i18n.t(card.descriptionKey)
-      button.append(label, title, description)
+      button.append(icon, label, title, description)
       if (card.synergyHints.length) {
         const hint = document.createElement('span'); hint.className = 'upgrade-card__synergy'; hint.textContent = this.i18n.t('upgrade.synergyHint', { synergies: card.synergyHints.map((id) => synergyLabels[id]).join(' / ') }); button.append(hint)
       }
@@ -443,11 +469,13 @@ export class GameShell {
   private finishTutorial(notifyScene = true): void {
     if (this.tutorialPanel.dataset.open !== 'true') return
     this.tutorialPanel.dataset.open = 'false'; window.clearTimeout(this.tutorialTimer)
+    this.shell.dataset.onboarding = 'complete'
     if (notifyScene) this.game?.events.emit('action:tutorial', false)
     this.tutorialToast.dataset.show = 'true'; window.setTimeout(() => { this.tutorialToast.dataset.show = 'false' }, 1800)
   }
 
   private openPause(): void {
+    if (this.lastCombat?.phase !== 'running') return
     this.pausePanel.dataset.open = 'true'; this.game?.events.emit('action:overlay', true); this.platformAdapter.gameplayStop()
   }
 

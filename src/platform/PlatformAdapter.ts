@@ -1,4 +1,4 @@
-import type Phaser from 'phaser'
+import type * as Phaser from 'phaser'
 
 export type CommercialBreakResult = 'completed' | 'unavailable' | 'error'
 export type RewardedBreakResult = 'rewarded' | 'unavailable' | 'error'

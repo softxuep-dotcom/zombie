@@ -36,9 +36,9 @@ describe('locale resolution', () => {
 })
 
 describe('I18nService messages', () => {
-  it('falls back to English per key and formats variables and plurals', () => {
+  it('uses localized content, falls back per key, and formats plurals', () => {
     const service = new I18nService({ locales: LOCALES, requestedLocales: ['zh-CN'] })
-    expect(service.t('skill.kinetic-core-rivet.title')).toBe('Heavy Rivets')
+    expect(service.t('skill.kinetic-core-rivet.title')).toBe('重型铆钉')
     expect(service.t('hud.threatCount', { count: 1 })).toBe('1 threat')
     expect(service.t('hud.threatCount', { count: 4 })).toBe('4 threats')
     expect(service.t('missing.key')).toBe('Unavailable')

@@ -60,13 +60,17 @@ export function calculateLayout(
   }
   const referenceScale = Math.min(safeRect.width / reference.width, safeRect.height / reference.height)
 
-  const topReserve = clamp(84 * referenceScale, 58, 108)
-  const bottomReserve = clamp(126 * referenceScale, 80, 148)
-  const fieldMargin = clamp(18 * referenceScale, 10, 32)
+  const topReserve = orientation === 'portrait'
+    ? clamp(82 * referenceScale, 58, 104)
+    : clamp(52 * referenceScale, 46, 72)
+  const bottomReserve = orientation === 'portrait'
+    ? clamp(116 * referenceScale, 76, 138)
+    : clamp(42 * referenceScale, 32, 58)
+  const fieldMargin = clamp((orientation === 'portrait' ? 14 : 12) * referenceScale, 8, 24)
   const availableFieldHeight = Math.max(120, safeRect.height - topReserve - bottomReserve)
   const battlefieldWidth = orientation === 'portrait'
     ? Math.max(180, safeRect.width - fieldMargin * 2)
-    : clamp(safeRect.width * 0.58, 360 * referenceScale, 620 * Math.max(1, referenceScale))
+    : clamp(safeRect.width * 0.76, 560 * referenceScale, 760 * Math.max(1, referenceScale))
   const battlefield: Rect = {
     x: safeRect.x + (safeRect.width - battlefieldWidth) / 2,
     y: safeRect.y + topReserve,

@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
-  <path fill="#234746" stroke="#91c8a9" stroke-width="4" stroke-linejoin="round" d="M22 35 14 55l11 7-7 25h18l4-21 7 21h18L54 58l12-9-10-17z"/>
-  <path fill="#51644b" stroke="#b7df9e" stroke-width="4" d="M23 21Q26 4 42 6q18 2 17 20l-7 12-21-1z"/>
-  <circle cx="49" cy="22" r="5" fill="#ddff68"/>
-  <path stroke="#ffb35f" stroke-width="4" stroke-linecap="round" d="m28 50 26 8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="136" viewBox="0 0 112 136">
+  <defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#66816e"/><stop offset="1" stop-color="#273b38"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <ellipse cx="57" cy="125" rx="35" ry="7" fill="#061215" opacity=".55"/>
+  <path d="m33 53-17 34 17 9-9 27h23l10-27 10 28h25L78 88l18-18-13-17-14 12-6-19z" fill="url(#body)" stroke="#142421" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M32 43Q32 13 59 12q31 2 27 35L72 63l-34-5z" fill="#495b45" stroke="#17241f" stroke-width="7"/>
+  <path d="m36 29 17-13 20 4 10 16-13 12-34-4z" fill="#72826b" opacity=".72"/>
+  <circle cx="69" cy="36" r="7" fill="#d9ff62" filter="url(#g)"/>
+  <path d="M48 52h26" stroke="#1a2520" stroke-width="5" stroke-linecap="round"/>
+  <path d="m27 76 28 9M72 72l15 13" stroke="#db8a43" stroke-width="5" stroke-linecap="round"/>
+  <path d="M25 62 15 54M84 58l14-7" stroke="#99ba8d" stroke-width="5"/>
+  <circle cx="42" cy="76" r="5" fill="#bf6b3d"/>
 </svg>

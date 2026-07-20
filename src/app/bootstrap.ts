@@ -1,5 +1,4 @@
-import Phaser from 'phaser'
-import { PokiPlugin } from '@poki/phaser-3'
+import * as Phaser from 'phaser'
 import { BootScene } from '../game/scenes/BootScene'
 import { LoadingScene } from '../game/scenes/LoadingScene'
 import { MenuScene } from '../game/scenes/MenuScene'
@@ -68,14 +67,6 @@ export function bootstrap(): Phaser.Game {
         capture: true,
       },
     },
-    plugins: usePoki ? {
-      global: [{
-        plugin: PokiPlugin,
-        key: 'poki',
-        start: true,
-        data: { autoCommercialBreak: false },
-      }],
-    } : undefined,
     scene: [BootScene, LoadingScene, MenuScene, PlayScene],
     callbacks: {
       preBoot: (bootingGame) => {
